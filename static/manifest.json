@@ -1,0 +1,17 @@
+{
+  "name": "LAN Clip",
+  "short_name": "LAN Clip",
+  "description": "Partage de presse-papiers sur réseau local",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
