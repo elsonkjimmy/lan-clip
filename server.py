@@ -6,6 +6,9 @@ from __future__ import annotations
 import argparse
 import errno
 import json
+import os
+import signal
+import time
 from collections import deque
 from collections.abc import Callable
 from http import HTTPStatus
@@ -17,6 +20,7 @@ from clipboard import ClipboardBackend, detect_backend, get_clipboard, set_clipb
 from network import get_lan_ip, render_qr_ascii
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+PID_FILE = Path.home() / ".cache" / "lan-clip.pid"
 MAX_BODY_BYTES = 1_048_576  # 1 MiB
 HISTORY_LIMIT = 10
 
@@ -25,8 +29,11 @@ _STATIC_ROUTES: dict[str, tuple[str, str]] = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "application/javascript; charset=utf-8"),
+    "/sw.js": ("sw.js", "application/javascript; charset=utf-8"),
     "/manifest.json": ("manifest.json", "application/manifest+json; charset=utf-8"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
+    "/icon-192.png": ("icon-192.png", "image/png"),
+    "/icon-512.png": ("icon-512.png", "image/png"),
 }
 
 
@@ -158,17 +165,60 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _stop_previous_instance() -> None:
+    """Terminate an earlier LAN Clip process recorded in PID_FILE if still alive."""
+    if not PID_FILE.is_file():
+        return
+    try:
+        old_pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return
+    if old_pid <= 0 or old_pid == os.getpid():
+        return
+    try:
+        os.kill(old_pid, signal.SIGTERM)
+    except OSError:
+        return
+    for _ in range(15):
+        time.sleep(0.1)
+        try:
+            os.kill(old_pid, 0)
+        except OSError:
+            break
+
+
+def _record_pid() -> None:
+    try:
+        PID_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    except OSError:
+        pass
+
+
 def create_server(
     host: str, preferred_port: int, handler: type[BaseHTTPRequestHandler]
 ) -> ThreadingHTTPServer:
-    """Bind to preferred_port, or fall back to the next available port if busy."""
+    """Bind to preferred_port, replacing any previous LAN Clip instance if needed."""
+    try:
+        server = ThreadingHTTPServer((host, preferred_port), handler)
+        _record_pid()
+        return server
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+
+    _stop_previous_instance()
     for port in range(preferred_port, preferred_port + 20):
         try:
-            return ThreadingHTTPServer((host, port), handler)
+            server = ThreadingHTTPServer((host, port), handler)
+            _record_pid()
+            return server
         except OSError as exc:
             if exc.errno != errno.EADDRINUSE:
                 raise
-    return ThreadingHTTPServer((host, 0), handler)
+    server = ThreadingHTTPServer((host, 0), handler)
+    _record_pid()
+    return server
 
 
 def main() -> None:
