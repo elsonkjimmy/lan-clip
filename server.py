@@ -7,6 +7,7 @@ import argparse
 import errno
 import json
 from collections import deque
+from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,8 +33,13 @@ _STATIC_ROUTES: dict[str, tuple[str, str]] = {
 class ClipboardState:
     """Thread-safe clipboard backend wrapper and recent history store."""
 
-    def __init__(self, backend: ClipboardBackend) -> None:
+    def __init__(
+        self,
+        backend: ClipboardBackend,
+        on_change: Callable[[str, list[str]], None] | None = None,
+    ) -> None:
         self.backend = backend
+        self._on_change = on_change
         self._lock = Lock()
         self._history: deque[str] = deque(maxlen=HISTORY_LIMIT)
 
@@ -52,11 +58,14 @@ class ClipboardState:
             self._remember(text)
             return text, list(self._history)
 
-    def write(self, text: str) -> list[str]:
+    def write(self, text: str, notify: bool = True) -> list[str]:
         with self._lock:
             set_clipboard(text, self.backend)
             self._remember(text)
-            return list(self._history)
+            history = list(self._history)
+        if notify and self._on_change is not None:
+            self._on_change(text, history)
+        return history
 
 
 def make_handler(state: ClipboardState) -> type[BaseHTTPRequestHandler]:
