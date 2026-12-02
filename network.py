@@ -10,6 +10,14 @@ import subprocess
 _VIRTUAL_IFACE_PREFIXES = ("lo", "docker", "br-", "veth", "virbr", "tun", "tap", "wg", "tailscale")
 
 
+def get_mdns_hostname() -> str:
+    """Return the local mDNS hostname (e.g. 'mypc.local')."""
+    host = socket.gethostname().strip()
+    if not host:
+        return "localhost.local"
+    return host if host.endswith(".local") else f"{host}.local"
+
+
 def get_lan_ip() -> str:
     """Return the primary local network IPv4 address, falling back to 127.0.0.1."""
     candidates = get_candidate_ips()
