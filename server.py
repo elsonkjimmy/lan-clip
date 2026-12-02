@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 from collections import deque
 from http import HTTPStatus
@@ -148,15 +149,31 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def create_server(
+    host: str, preferred_port: int, handler: type[BaseHTTPRequestHandler]
+) -> ThreadingHTTPServer:
+    """Bind to preferred_port, or fall back to the next available port if busy."""
+    for port in range(preferred_port, preferred_port + 20):
+        try:
+            return ThreadingHTTPServer((host, port), handler)
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE:
+                raise
+    return ThreadingHTTPServer((host, 0), handler)
+
+
 def main() -> None:
     args = parse_args()
     backend = detect_backend()
     state = ClipboardState(backend)
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(state))
+    server = create_server(args.host, args.port, make_handler(state))
+    actual_port = server.server_address[1]
 
     lan_ip = get_lan_ip()
-    url = f"http://{lan_ip}:{args.port}"
+    url = f"http://{lan_ip}:{actual_port}"
 
+    if actual_port != args.port:
+        print(f"Port {args.port} occupé, utilisation du port {actual_port}.")
     print(f"LAN Clip actif (backend: {backend.name})")
     print(f"Ouvrez sur votre téléphone : {url}")
     qr = render_qr_ascii(url)
