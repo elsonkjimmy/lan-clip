@@ -2,30 +2,37 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LAN Clip" />
   <title>LAN Clip</title>
   <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <main class="container">
     <header class="header">
-      <div>
-        <h1>LAN Clip</h1>
-        <p class="subtitle">Partage de presse-papiers sur réseau local</p>
+      <div class="brand">
+        <img src="/icon.svg" alt="LAN Clip" class="logo" />
+        <div>
+          <h1>LAN Clip</h1>
+          <p class="subtitle">Presse-papiers instantané sur Wi-Fi</p>
+        </div>
       </div>
       <span id="status" class="badge">Connexion...</span>
     </header>
 
     <section class="card">
-      <h2>Téléphone → PC</h2>
+      <div class="card-head">
+        <h2>Téléphone → PC</h2>
+        <span class="pill">Envoi direct</span>
+      </div>
       <textarea
         id="sendInput"
         rows="4"
@@ -51,7 +58,10 @@
     </section>
 
     <section class="card">
-      <h2>Historique récent</h2>
+      <div class="card-head">
+        <h2>Historique récent</h2>
+        <span class="pill">10 derniers</span>
+      </div>
       <ul id="historyList" class="history">
         <li class="empty">Aucun élément pour le moment.</li>
       </ul>
