@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAN Clip</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>LAN Clip</h1>
+        <p class="subtitle">Partage de presse-papiers sur réseau local</p>
+      </div>
+      <span id="status" class="badge">Connexion...</span>
+    </header>
+
+    <section class="card">
+      <h2>Téléphone → PC</h2>
+      <textarea
+        id="sendInput"
+        rows="4"
+        placeholder="Collez ou tapez votre texte ici..."
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+      <div class="actions">
+        <button id="sendBtn" class="btn primary" type="button">Envoyer vers le PC</button>
+        <button id="clearBtn" class="btn secondary" type="button">Effacer</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>PC → Téléphone</h2>
+        <button id="refreshBtn" class="btn small secondary" type="button">Actualiser</button>
+      </div>
+      <pre id="pcClipboard" class="preview">(vide)</pre>
+      <div class="actions">
+        <button id="copyPcBtn" class="btn primary" type="button">Copier sur le téléphone</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Historique récent</h2>
+      <ul id="historyList" class="history">
+        <li class="empty">Aucun élément pour le moment.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
