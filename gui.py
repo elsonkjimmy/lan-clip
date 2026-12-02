@@ -23,54 +23,58 @@ from PyQt6.QtWidgets import (
 )
 
 from clipboard import detect_backend, get_clipboard
-from network import get_candidate_ips, get_lan_ip, render_qr_png
+from network import get_candidate_ips, get_lan_ip, get_mdns_hostname, render_qr_png
 from server import STATIC_DIR, ClipboardState, create_server, make_handler
 
 _STYLESHEET = """
 QMainWindow, QWidget {
-  background-color: #0f172a;
+  background-color: #090d16;
   color: #f8fafc;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 13px;
 }
 QGroupBox {
-  background-color: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 10px;
-  margin-top: 10px;
-  padding: 12px;
-  font-weight: bold;
+  background-color: #141d2f;
+  border: 1px solid #26344d;
+  border-radius: 14px;
+  margin-top: 12px;
+  padding: 14px;
+  font-weight: 600;
 }
 QGroupBox::title {
   subcontrol-origin: margin;
-  left: 12px;
-  padding: 0 6px;
+  left: 14px;
+  padding: 0 8px;
   color: #38bdf8;
 }
 QPlainTextEdit, QListWidget, QComboBox {
-  background-color: #0b1120;
+  background-color: #0b1222;
   color: #f8fafc;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 8px;
+  border: 1px solid #26344d;
+  border-radius: 10px;
+  padding: 10px;
+}
+QPlainTextEdit:focus, QComboBox:focus {
+  border: 1px solid #38bdf8;
 }
 QPushButton {
-  background-color: #334155;
+  background-color: #24324a;
   color: #f8fafc;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 14px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 9px 15px;
   font-weight: 600;
 }
 QPushButton:hover {
-  background-color: #475569;
+  background-color: #334155;
 }
 QPushButton#primary {
-  background-color: #38bdf8;
-  color: #082f49;
+  background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #38bdf8, stop:1 #0284c7);
+  color: #f8fafc;
+  border: none;
 }
 QPushButton#primary:hover {
-  background-color: #0ea5e9;
+  background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #7dd3fc, stop:1 #0ea5e9);
 }
 """
 
@@ -220,6 +224,8 @@ class LanClipWindow(QMainWindow):
             candidates = [("default", get_lan_ip())]
         for iface, ip_addr in candidates:
             self.iface_combo.addItem(f"{iface} ({ip_addr})", ip_addr)
+        mdns = get_mdns_hostname()
+        self.iface_combo.addItem(f"Lien fixe mDNS ({mdns})", mdns)
         self._update_url_display()
 
     def _current_url(self) -> str:
